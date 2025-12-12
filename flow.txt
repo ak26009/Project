@@ -1,3 +1,5 @@
+Flow
+
      ┌──────────────────────────────┐
      │        Microphone            │
      │      (USB / I2S Mic)         │
@@ -36,3 +38,48 @@
        ┌────────────┼───────────────┐
        ▼            ▼               ▼
    Light Bulb     Ceiling Fan      LED Strip
+
+
+
+Block 
+
+ ┌─────────────────────┐
+ │   Microphone         │
+ │ (USB / I2S Input)    │
+ └─────────▲────────────┘
+           │  Audio
+           │
+ ┌─────────┴──────────────────────────┐
+ │           Raspberry Pi 5           │
+ │------------------------------------│
+ │ - Runs VOSK (Offline STT)          │
+ │ - Converts Speech → Text           │
+ │ - Sends Commands through MQTT      │
+ │ - Shows Text on LCD Display        │
+ │                                    │
+ │      ┌────────────────────────┐    │
+ │      │     I2C LCD Display    │    │
+ │      │ (Shows recognized text)│    │
+ │      └───────────▲────────────┘    │
+ │                  │ I2C             │
+ └───────────┬──────┴─────────────────┘
+             │  Wi-Fi (MQTT)
+             ▼
+ ┌─────────────────────────────────────┐
+ │                ESP32                │
+ │-------------------------------------│
+ │ - Receives MQTT Commands            │
+ │ - Controls GPIO → Relay Module      │
+ └───────────────┬─────────────────────┘
+                 │  Relay Control
+                 ▼
+ ┌─────────────────────────────────────┐
+ │            Relay Module             │
+ │  (1, 2, 4, or 8 Channel Relays)     │
+ └───────────────┬─────────────────────┘
+                 │  AC Load Control
+                 ▼
+     ┌──────────────┬──────────────┬────────────┐
+     │              │              │            │
+     ▼              ▼              ▼            ▼
+ Light Bulb     Ceiling Fan     LED Strip   Any AC Device
