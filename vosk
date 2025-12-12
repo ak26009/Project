@@ -1,0 +1,25 @@
+from vosk import Model, KaldiRecognizer
+import pyaudio
+import json
+
+# Load the model
+model = Model("vosk-model-small-en-us-0.15")
+rec = KaldiRecognizer(model, 16000)
+
+# Start microphone stream
+p = pyaudio.PyAudio()
+stream = p.open(format=pyaudio.paInt16,
+                channels=1,
+                rate=16000,
+                input=True,
+                frames_per_buffer=8192)
+stream.start_stream()
+
+print("Say something...")
+
+while True:
+    data = stream.read(4096, exception_on_overflow=False)
+    if rec.AcceptWaveform(data):
+        text = json.loads(rec.Result())["text"]
+        if text:
+            print("You said:", text)
